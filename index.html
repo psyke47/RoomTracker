@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>175 Zeiler Street – Rent</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--ink:#1f2a44;--mut:#6b7488;--bg:#f4f6fa;--card:#fff;--line:#dde2ec;--paid:#1e8e6e;--part:#d99a00;--over:#d1495b;--due:#8b93a7;--na:#c9cfdb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Bricolage Grotesque",system-ui,sans-serif}
+header{background:var(--ink);color:#fff;padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:20px;font-weight:800}
+header small{display:block;color:#aab3c8;font-weight:400}
+nav{display:flex;gap:6px}
+nav button,.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer}
+nav button.on{background:#fff;font-weight:800}
+nav button:not(.on){background:transparent;color:#fff;border-color:#4a5675}
+main{max-width:1040px;margin:0 auto;padding:20px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bar h2{margin:0;font-size:26px;font-weight:800}
+.mn{display:flex;gap:6px;align-items:center}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:18px}
+.sum p{margin:0 0 10px}
+.seg{display:flex;gap:4px;height:14px}
+.seg i{flex:1;border-radius:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.room{background:var(--card);border:1px solid var(--line);border-left:8px solid var(--due);border-radius:12px;padding:14px}
+.room h3{margin:0 0 2px;font-size:19px;font-weight:800}
+.room .t{color:var(--mut);font-size:14px;min-height:20px}
+.room .amt{font-size:22px;font-weight:600;margin:8px 0 2px}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;color:#fff;background:var(--due)}
+.s-paid{border-left-color:var(--paid)}.s-paid .chip{background:var(--paid)}
+.s-partial{border-left-color:var(--part)}.s-partial .chip{background:var(--part)}
+.s-overdue{border-left-color:var(--over)}.s-overdue .chip{background:var(--over)}
+.s-na{border-left-color:var(--na);opacity:.55}.s-na .chip{background:var(--na)}
+.act{display:flex;gap:6px;margin-top:10px}
+.act button{flex:1;font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px;cursor:pointer}
+.act .go{background:var(--paid);color:#fff;border-color:var(--paid)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-size:15px}
+th{background:#eaeef5}
+td input{font:inherit;width:100%;min-width:70px;border:1px solid var(--line);border-radius:6px;padding:5px}
+.wrap{overflow-x:auto}
+.empty{background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:30px;text-align:center}
+.login{max-width:340px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.login input{display:block;width:100%;font:inherit;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:8px}
+.note{color:var(--mut);font-size:14px}
+.pt{display:none}
+:focus-visible{outline:3px solid #4c7dff;outline-offset:2px}
+@media print{header,.bar .mn,.noprint,nav{display:none!important}body{background:#fff}.pt{display:block}main{padding:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ---- Fill these in after creating your Supabase project (see schema.sql). Leave empty to try demo mode. ----
+const SUPABASE_URL = '';
+const SUPABASE_KEY = '';
+// -------------------------------------------------------------------------------------------------------
+const live = !!(SUPABASE_URL && SUPABASE_KEY);
+const sb = live ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const SEED = [["Inside 1",2500,1,"2026-11-01"],["Inside 2",2750,2,"2026-11-01"],["Inside 3",2500,1,"2026-11-01"],["Inside 4",3250,2,"2026-11-01"],["Inside 5",2750,2,"2026-12-01"],["Outside 1",2500,1,"2026-11-01"],["Outside 2",2500,1,"2026-12-01"],["Outside 3",2000,1,"2026-12-01"],["Outside 4",2500,1,"2026-11-01"],["Outside 5",2750,2,"2026-11-01"],["Outside 6",2750,2,"2026-11-01"],["Outside 8",2750,2,"2026-11-01"]];
+const now = new Date();
+let S = {rooms:[],pay:{},month:now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),tab:'board',admin:false,user:null,ready:false};
+const $ = s => document.querySelector(s);
+const R = n => 'R' + Math.round(n).toLocaleString('en-ZA');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const idx = m => { const [y,mo] = m.split('-').map(Number); return y*12 + mo - 1; };
+const label = m => { const [y,mo] = m.split('-').map(Number); return new Date(y,mo-1).toLocaleString('en-ZA',{month:'long',year:'numeric'}); };
+const shift = (m,d) => { const i = idx(m)+d; return Math.floor(i/12)+'-'+String(i%12+1).padStart(2,'0'); };
+
+function info(r, m){
+  const d = idx(m) - idx(r.start_date.slice(0,7));
+  if (d < 0 || d >= r.term_years*12) return {st:'na'};
+  const due = r.rent;
+  const p = S.pay[r.id+'|'+m];
+  const paid = p ? p.amount : 0;
+  let st = p ? p.status : 'unpaid';
+  if (st === 'unpaid') {
+    const [y,mo] = m.split('-').map(Number);
+    const day = Math.min(r.pay_day, new Date(y,mo,0).getDate());
+    if (new Date() > new Date(y,mo-1,day,23,59)) st = 'overdue';
+  }
+  return {st, due, paid, bal: due - paid};
+}
+const NAMES = {paid:'Paid',partial:'Part paid',overdue:'Overdue',unpaid:'Due',na:'No lease'};
+
+// ---- data layer ----
+async function load(){
+  if (live) {
+    const a = await sb.from('rooms').select('*').order('name');
+    const b = await sb.from('payments').select('*');
+    S.rooms = a.data || []; S.pay = {};
+    (b.data || []).forEach(p => S.pay[p.room_id+'|'+p.month] = p);
+  } else {
+    const d = JSON.parse(localStorage.getItem('rent_demo') || '{"rooms":[],"pay":{}}');
+    S.rooms = d.rooms; S.pay = d.pay;
+  }
+}
+function demoSave(){ localStorage.setItem('rent_demo', JSON.stringify({rooms:S.rooms,pay:S.pay})); }
+async function seed(){
+  const rows = SEED.map(([name,rent,term_years,start_date]) => ({name,rent,term_years,start_date,tenant:'',contact:'',pay_day:1}));
+  if (live) { const r = await sb.from('rooms').insert(rows); if (r.error) return alert(r.error.message); await load(); }
+  else { S.rooms = rows.map((r,i) => ({...r,id:'r'+i})); demoSave(); }
+  render();
+}
+async function setPay(id, status, amount){
+  const k = id+'|'+S.month;
+  if (status === 'unpaid') delete S.pay[k]; else S.pay[k] = {room_id:id,month:S.month,status,amount};
+  if (live) {
+    const r = status === 'unpaid'
+      ? await sb.from('payments').delete().match({room_id:id,month:S.month})
+      : await sb.from('payments').upsert({room_id:id,month:S.month,status,amount});
+    if (r.error) { alert(r.error.message); await load(); }
+  } else demoSave();
+  render();
+}
+async function setRoom(id, f, v){
+  const r = S.rooms.find(x => x.id === id);
+  r[f] = ['rent','term_years','pay_day'].includes(f) ? Number(v) : v;
+  if (live) { const e = await sb.from('rooms').update({[f]:r[f]}).eq('id',id); if (e.error) alert(e.error.message); }
+  else demoSave();
+  render();
+}
+
+// ---- views ----
+function board(){
+  const rs = S.rooms.map(r => ({r, i:info(r,S.month)}));
+  const act = rs.filter(x => x.i.st !== 'na');
+  const nPaid = act.filter(x => x.i.st === 'paid').length;
+  const colors = {paid:'var(--paid)',partial:'var(--part)',overdue:'var(--over)',unpaid:'var(--due)'};
+  return `<div class="sum"><p><b>${nPaid} of ${act.length}</b> rooms paid in full</p>
+    <div class="seg">${act.map(x => `<i title="${esc(x.r.name)}" style="background:${colors[x.i.st]}"></i>`).join('')}</div></div>
+  <div class="grid">${rs.map(({r,i}) => `<div class="room s-${i.st}"><h3>${esc(r.name)}</h3>
+    <div class="t">${esc(r.tenant) || 'No tenant added'}</div>
+    ${i.st === 'na' ? '' : `<div class="amt">${R(i.due)}</div><div class="note">due on the ${r.pay_day}${[,'st','nd','rd'][r.pay_day%10 > 3 || (r.pay_day>10&&r.pay_day<14) ? 0 : r.pay_day%10] || 'th'}</div>`}
+    <p style="margin:8px 0 0"><span class="chip">${NAMES[i.st]}${i.st === 'partial' ? ' ' + R(i.paid) : ''}</span></p>
+    ${S.admin && i.st !== 'na' ? `<div class="act">${i.st === 'paid' ? '' : `<button class="go" data-act="paid" data-id="${r.id}">Mark paid</button><button data-act="part" data-id="${r.id}">Part</button>`}${i.paid || i.st === 'paid' ? `<button data-act="reset" data-id="${r.id}">Undo</button>` : ''}</div>` : ''}
+  </div>`).join('')}</div>`;
+}
+function report(){
+  const rows = S.rooms.map(r => ({r, i:info(r,S.month)})).filter(x => x.i.st !== 'na');
+  return `<p class="pt"><b>175 Zeiler Street, Pretoria – Rent report, ${label(S.month)}</b></p>
+  <div class="wrap"><table><tr><th>Room</th><th>Tenant</th><th>Due</th><th>Paid</th><th>Balance</th><th>Status</th></tr>
+  ${rows.map(({r,i}) => `<tr><td>${esc(r.name)}</td><td>${esc(r.tenant)}</td><td>${R(i.due)}</td><td>${R(i.paid)}</td><td>${R(i.bal)}</td><td>${NAMES[i.st]}</td></tr>`).join('')}</table></div>
+  <p class="noprint" style="margin-top:14px"><button class="btn" data-act="csv">Download CSV</button> <button class="btn" data-act="print">Print / save as PDF</button></p>`;
+}
+function roomsTab(){
+  const f = (r,k,t='text') => S.admin ? `<input type="${t}" value="${esc(r[k])}" data-id="${r.id}" data-f="${k}">` : esc(r[k]);
+  return `<div class="wrap"><table><tr><th>Room</th><th>Tenant</th><th>Contact</th><th>Rent</th><th>Pay day</th><th>Lease start</th><th>Years</th></tr>
+  ${S.rooms.map(r => `<tr><td><b>${esc(r.name)}</b></td><td>${f(r,'tenant')}</td><td>${f(r,'contact')}</td><td>${f(r,'rent','number')}</td><td>${f(r,'pay_day','number')}</td><td>${f(r,'start_date','date')}</td><td>${f(r,'term_years','number')}</td></tr>`).join('')}</table></div>
+  <p class="note">Inside 5 has three lease versions on file and Outside 2 has two. Check the signed one and correct rent, start date and years here.</p>`;
+}
+function render(){
+  const app = $('#app');
+  if (!S.ready) return app.innerHTML = '<main>Loading…</main>';
+  if (live && !S.user) return app.innerHTML = `<div class="login"><h2 style="margin-top:0">Sign in</h2><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button class="btn" data-act="login">Sign in</button><p class="note" id="err"></p></div>`;
+  const body = !S.rooms.length
+    ? `<div class="empty"><h2>No rooms yet</h2><p>${S.admin ? 'Load your 12 rooms from the lease details to get started.' : 'The manager has not added any rooms yet.'}</p>${S.admin ? '<button class="btn" data-act="seed">Load my 12 rooms</button>' : ''}</div>`
+    : S.tab === 'board' ? board() : S.tab === 'report' ? report() : roomsTab();
+  app.innerHTML = `<header><div><h1>175 Zeiler Street</h1><small>Rent tracker · ${S.admin ? 'Manager' : 'Landlord view'}${live ? '' : ' · demo mode (saved in this browser only)'}</small></div>
+    <nav>${[['board','Board'],['report','Month report'],['rooms','Rooms']].map(([k,n]) => `<button class="${S.tab===k?'on':''}" data-act="tab" data-id="${k}">${n}</button>`).join('')}${live ? '<button data-act="out">Sign out</button>' : `<button data-act="role">View as ${S.admin ? 'landlord' : 'manager'}</button>`}</nav></header>
+  <main><div class="bar"><h2>${label(S.month)}</h2><div class="mn"><button class="btn" data-act="mon" data-id="-1" aria-label="Previous month">‹</button><button class="btn" data-act="mon" data-id="1" aria-label="Next month">›</button></div></div>${body}</main>`;
+}
+function csv(){
+  const q = v => '"' + String(v ?? '').replace(/"/g,'""') + '"';
+  const out = [['Room','Tenant','Contact','Due','Paid','Balance','Status'].map(q).join(',')];
+  S.rooms.forEach(r => { const i = info(r,S.month); if (i.st === 'na') return; out.push([r.name,r.tenant,r.contact,i.due,i.paid,i.bal,NAMES[i.st]].map(q).join(',')); });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([out.join('\n')],{type:'text/csv'}));
+  a.download = 'rent-' + S.month + '.csv'; a.click();
+}
+
+// ---- events ----
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.dataset.id, a = b.dataset.act;
+  if (a === 'tab') { S.tab = id; render(); }
+  else if (a === 'mon') { S.month = shift(S.month, Number(id)); render(); }
+  else if (a === 'paid') setPay(id, 'paid', info(S.rooms.find(r => r.id === id), S.month).due);
+  else if (a === 'part') { const v = prompt('Amount paid so far (R)'); if (v && Number(v) > 0) setPay(id, 'partial', Number(v)); }
+  else if (a === 'reset') setPay(id, 'unpaid', 0);
+  else if (a === 'seed') seed();
+  else if (a === 'csv') csv();
+  else if (a === 'print') window.print();
+  else if (a === 'role') { S.admin = !S.admin; render(); }
+  else if (a === 'out') { await sb.auth.signOut(); S.user = null; render(); }
+  else if (a === 'login') {
+    const r = await sb.auth.signInWithPassword({email:$('#em').value, password:$('#pw').value});
+    if (r.error) $('#err').textContent = r.error.message; else init();
+  }
+});
+document.addEventListener('change', e => { const t = e.target; if (t.dataset.f) setRoom(t.dataset.id, t.dataset.f, t.value); });
+
+async function init(){
+  if (live) {
+    const { data } = await sb.auth.getSession();
+    if (!data.session) { S.ready = true; return render(); }
+    S.user = data.session.user;
+    const a = await sb.from('admins').select('user_id').eq('user_id', S.user.id);
+    S.admin = !!(a.data && a.data.length);
+  } else S.admin = true;
+  await load(); S.ready = true; render();
+}
+render(); init();
+</script>
+</body>
+</html>
