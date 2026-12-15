@@ -2,232 +2,254 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>175 Zeiler Street – Rent</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-:root{--ink:#1f2a44;--mut:#6b7488;--bg:#f4f6fa;--card:#fff;--line:#dde2ec;--paid:#1e8e6e;--part:#d99a00;--over:#d1495b;--due:#8b93a7;--na:#c9cfdb}
+:root{--bg:#f4f4f5;--card:#fff;--ink:#111;--inv:#fff;--mut:#6b6b73;--line:#e1e1e5;--paid:#17855f;--over:#cf3b4f;--due:#8d8d96;--na:#c8c8ce}
+[data-theme=dark]{--bg:#0a0a0a;--card:#171717;--ink:#f2f2f2;--inv:#111;--mut:#9a9aa3;--line:#2a2a2a;--paid:#3fcf9b;--over:#ff6b7d;--due:#8a8a93;--na:#4a4a52}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Bricolage Grotesque",system-ui,sans-serif}
-header{background:var(--ink);color:#fff;padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-header h1{margin:0;font-size:20px;font-weight:800}
-header small{display:block;color:#aab3c8;font-weight:400}
-nav{display:flex;gap:6px}
-nav button,.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer}
-nav button.on{background:#fff;font-weight:800}
-nav button:not(.on){background:transparent;color:#fff;border-color:#4a5675}
-main{max-width:1040px;margin:0 auto;padding:20px}
-.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
-.bar h2{margin:0;font-size:26px;font-weight:800}
-.mn{display:flex;gap:6px;align-items:center}
-.sum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:18px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Bricolage Grotesque",system-ui,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header{position:sticky;top:0;z-index:5;background:#000;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px;font-weight:800}
+header small{display:block;color:#a8a8b0;font-size:12px}
+.ib{background:transparent;border:1px solid #444;color:#fff;border-radius:10px;min-width:42px;height:42px;font:inherit;font-size:14px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bar h2{margin:0;font-size:24px;font-weight:800}
+.mn{display:flex;gap:6px}
+.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;border-radius:10px;cursor:pointer;min-height:44px}
+.btn.pri{background:var(--ink);color:var(--inv);border-color:var(--ink);font-weight:600}
+.btn:disabled{opacity:.7;cursor:default}
+.mn select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);max-width:170px}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
 .sum p{margin:0 0 10px}
-.seg{display:flex;gap:4px;height:14px}
-.seg i{flex:1;border-radius:4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.seg{display:flex;gap:4px;height:12px}.seg i{flex:1;border-radius:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .room{background:var(--card);border:1px solid var(--line);border-left:8px solid var(--due);border-radius:12px;padding:14px}
-.room h3{margin:0 0 2px;font-size:19px;font-weight:800}
-.room .t{color:var(--mut);font-size:14px;min-height:20px}
-.room .amt{font-size:22px;font-weight:600;margin:8px 0 2px}
+.room h3{margin:0;font-size:19px;font-weight:800}
+.amt{font-size:22px;font-weight:600;margin:6px 0 0}
 .chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;color:#fff;background:var(--due)}
-.s-paid{border-left-color:var(--paid)}.s-paid .chip{background:var(--paid)}
-.s-partial{border-left-color:var(--part)}.s-partial .chip{background:var(--part)}
-.s-overdue{border-left-color:var(--over)}.s-overdue .chip{background:var(--over)}
-.s-vacant{border-left-color:var(--na)}.s-vacant .chip{background:#9aa3b8}.mn select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;max-width:170px}td input[type=checkbox]{width:auto;min-width:0}.s-na{border-left-color:var(--na);opacity:.55}.s-na .chip{background:var(--na)}
-.act{display:flex;gap:6px;margin-top:10px}
-.act button{flex:1;font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px;cursor:pointer}
-.act .go{background:var(--paid);color:#fff;border-color:var(--paid)}
-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-size:15px}
-th{background:#eaeef5}
-td input{font:inherit;width:100%;min-width:70px;border:1px solid var(--line);border-radius:6px;padding:5px}
-.wrap{overflow-x:auto}
-.empty{background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:30px;text-align:center}
-.login{max-width:340px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
-.login input{display:block;width:100%;font:inherit;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:8px}
+.s-paid{border-left-color:var(--paid)}.s-paid .chip{background:var(--paid);color:var(--inv)}
+.s-overdue{border-left-color:var(--over)}.s-overdue .chip{background:var(--over);color:var(--inv)}
+.s-na,.s-vacant{border-left-color:var(--na)}.s-na{opacity:.6}.s-na .chip,.s-vacant .chip{background:var(--na);color:var(--ink)}
+.act{display:flex;gap:6px;margin-top:10px}.act .btn{flex:1;padding:8px;font-size:15px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+label{font-size:13px;color:var(--mut);display:block}
+label input[type=number],label input[type=date]{display:block;width:100%;font:inherit;font-size:16px;margin-top:3px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px}.chk input{width:20px;height:20px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}
 .note{color:var(--mut);font-size:14px}
+.empty,.login{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;text-align:center}
+.login{max-width:340px;margin:60px auto;text-align:left}
+.login input{display:block;width:100%;font:inherit;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.bn{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.bn button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:12px;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.bn button.on{color:var(--ink);font-weight:800}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--inv);padding:10px 18px;border-radius:99px;font-weight:600;z-index:9;max-width:90%;text-align:center}
+#toast.err{background:var(--over)}
+.sp{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;margin-right:8px;vertical-align:-2px;animation:r .7s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
 .pt{display:none}
 :focus-visible{outline:3px solid #4c7dff;outline-offset:2px}
-@media print{header,.bar .mn,.noprint,nav{display:none!important}body{background:#fff}.pt{display:block}main{padding:0}}
+@media print{header,.bn,.noprint,#toast{display:none!important}body{background:#fff;color:#000;padding:0}.pt{display:block}main{padding:0}}
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"></div><div id="toast" hidden></div>
 <script>
-// ---- Fill these in after creating your Supabase project (see schema.sql). Leave empty to try demo mode. ----
-const SUPABASE_URL = 'https://bucibqqvmswoxugvbyqq.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_itAjoAkaSnd8kz6p5r-udw_gry5GzK2';
-// -------------------------------------------------------------------------------------------------------
+// ---- Fill these in with your Supabase project values ----
+const SUPABASE_URL = '';
+const SUPABASE_KEY = '';
+// ---------------------------------------------------------
 const live = !!(SUPABASE_URL && SUPABASE_KEY);
 const sb = live ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
-const SEED = [["Inside 1",2500,1,"2026-11-01"],["Inside 2",2750,2,"2026-11-01"],["Inside 3",2500,1,"2026-11-01"],["Inside 4",3250,2,"2026-11-01"],["Inside 5",2750,2,"2026-12-01"],["Outside 1",2500,1,"2026-11-01"],["Outside 2",2500,1,"2026-12-01"],["Outside 3",2000,1,"2026-12-01"],["Outside 4",2500,1,"2026-11-01"],["Outside 5",2750,2,"2026-11-01"],["Outside 6",2750,2,"2026-11-01"],["Outside 8",2750,2,"2026-11-01"]];
+const SEED = [["Inside 1",2500,1,"2026-11-01"],["Inside 2",2750,2,"2026-11-01"],["Inside 3",2500,1,"2026-11-01"],["Inside 4",3250,2,"2026-11-01"],["Inside 5",2750,2,"2026-12-01"],["Outside 1",2500,1,"2026-11-01"],["Outside 2",2500,1,"2026-12-01"],["Outside 3",2000,1,"2026-12-01"],["Outside 4",2500,1,"2026-11-01"],["Outside 5",2750,2,"2026-11-01"],["Outside 6",2750,2,"2026-11-01"],["Outside 7",2750,2,"2026-11-01"]];
 const now = new Date();
-let S = {rooms:[],pay:{},month:now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),tab:'board',admin:false,user:null,ready:false};
+let S = {rooms:[],pay:{},month:now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),tab:'board',user:null,ready:false};
 const $ = s => document.querySelector(s);
 const R = n => 'R' + Math.round(n).toLocaleString('en-ZA');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const idx = m => { const [y,mo] = m.split('-').map(Number); return y*12 + mo - 1; };
+const ym = i => Math.floor(i/12)+'-'+String(i%12+1).padStart(2,'0');
 const label = m => { const [y,mo] = m.split('-').map(Number); return new Date(y,mo-1).toLocaleString('en-ZA',{month:'long',year:'numeric'}); };
-const shift = (m,d) => { const i = idx(m)+d; return Math.floor(i/12)+'-'+String(i%12+1).padStart(2,'0'); };
+const ord = n => { const s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v-20)%10] || s[v] || s[0]); };
+const months = () => { const a = []; for (let i = idx('2026-10'); i <= idx('2029-12'); i++) a.push(ym(i)); return a; };
+const NAMES = {paid:'Paid',overdue:'Overdue',unpaid:'Due',na:'No lease',vacant:'Vacant'};
+const IC = {
+  board:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  report:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  rooms:'<path d="M4 21V4l11-1v18M15 21h5V9l-5 1M9 12h.01"/>',
+  deposits:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
+  moon:'<path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/>'
+};
+const ico = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 
-function months(){ const a = []; for (let i = idx('2026-10'); i <= idx('2029-12'); i++) a.push(Math.floor(i/12)+'-'+String(i%12+1).padStart(2,'0')); return a; }
-async function bulk(thru){
-  const rooms = S.rooms.filter(r => !r.vacant);
-  if (!rooms.length) return;
-  const from = thru ? Math.min(...rooms.map(r => idx(r.start_date.slice(0,7)))) : idx(S.month);
-  const rows = [];
-  rooms.forEach(r => { for (let i = from; i <= idx(S.month); i++) {
-    const m = Math.floor(i/12)+'-'+String(i%12+1).padStart(2,'0'), d = i - idx(r.start_date.slice(0,7));
-    if (d < 0 || d >= r.term_years*12) continue;
-    const old = S.pay[r.id+'|'+m]; if (old && old.status === 'paid') continue;
-    rows.push({room_id:r.id, month:m, status:'paid', amount:r.rent});
-  }});
-  if (!rows.length) return alert('Nothing to update: everything is already marked paid.');
-  if (!confirm('Mark ' + rows.length + ' rent payment(s) as paid?')) return;
-  rows.forEach(p => S.pay[p.room_id+'|'+p.month] = p);
-  if (live) { const e = await sb.from('payments').upsert(rows); if (e.error) { alert(e.error.message); await load(); } }
-  else demoSave();
-  render();
+// theme
+let theme; try { theme = localStorage.getItem('theme'); } catch(e) {}
+if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+document.documentElement.dataset.theme = theme;
+function flipTheme(){ theme = theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = theme; try { localStorage.setItem('theme', theme); } catch(e) {} render(); }
+
+// feedback
+let tt;
+function toast(msg, err){ const t = $('#toast'); t.textContent = msg; t.className = err ? 'err' : ''; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 2600); }
+async function run(btn, fn){
+  const txt = btn.textContent;
+  btn.disabled = true; btn.innerHTML = '<span class="sp"></span>Saving…';
+  try { await fn(); } catch(e) { toast(e.message || 'Could not save. Please try again.', true); }
+  if (btn.isConnected) { btn.disabled = false; btn.textContent = txt; }
 }
+
+// rent status
 function info(r, m){
-  const p = S.pay[r.id+'|'+m];
+  const p = S.pay[r.id+'|'+m], paid = p && p.status === 'paid';
   const d = idx(m) - idx(r.start_date.slice(0,7));
-  if (!p && r.vacant) return {st:'vacant'};
-  if (!p && (d < 0 || d >= r.term_years*12)) return {st:'na'};
-  const due = r.rent;
-  let st = p ? p.status : 'unpaid';
-  let paid = !p ? 0 : st === 'paid' ? due : p.amount;
-  if (st === 'partial' && paid >= due) { st = 'paid'; paid = due; }
-  if (st === 'unpaid') {
+  if (!paid && r.vacant) return {st:'vacant'};
+  if (!paid && (d < 0 || d >= r.term_years*12)) return {st:'na'};
+  let st = paid ? 'paid' : 'unpaid';
+  if (!paid) {
     const [y,mo] = m.split('-').map(Number);
-    const day = Math.min(r.pay_day, new Date(y,mo,0).getDate());
-    if (new Date() > new Date(y,mo-1,day,23,59)) st = 'overdue';
+    if (new Date() > new Date(y, mo-1, Math.min(r.pay_day, new Date(y,mo,0).getDate()), 23, 59)) st = 'overdue';
   }
-  return {st, due, paid, bal: due - paid};
+  return {st, due:r.rent};
 }
-const NAMES = {paid:'Paid',partial:'Part paid',overdue:'Overdue',unpaid:'Due',na:'No lease',vacant:'Vacant'};
 
-// ---- data layer ----
+// data
 async function load(){
   if (live) {
-    const a = await sb.from('rooms').select('*').order('name');
-    const b = await sb.from('payments').select('*');
+    const a = await sb.from('rooms').select('*').order('name'), b = await sb.from('payments').select('*');
     S.rooms = a.data || []; S.pay = {};
     (b.data || []).forEach(p => S.pay[p.room_id+'|'+p.month] = p);
-  } else {
-    const d = JSON.parse(localStorage.getItem('rent_demo') || '{"rooms":[],"pay":{}}');
-    S.rooms = d.rooms; S.pay = d.pay;
-  }
+  } else { const d = JSON.parse(localStorage.getItem('rent_demo') || '{"rooms":[],"pay":{}}'); S.rooms = d.rooms; S.pay = d.pay; }
 }
-function demoSave(){ localStorage.setItem('rent_demo', JSON.stringify({rooms:S.rooms,pay:S.pay})); }
+const demoSave = () => localStorage.setItem('rent_demo', JSON.stringify({rooms:S.rooms,pay:S.pay}));
 async function seed(){
-  const rows = SEED.map(([name,rent,term_years,start_date]) => ({name,rent,term_years,start_date,tenant:'',contact:'',pay_day:1}));
-  if (live) { const r = await sb.from('rooms').insert(rows); if (r.error) return alert(r.error.message); await load(); }
-  else { S.rooms = rows.map((r,i) => ({...r,id:'r'+i})); demoSave(); }
-  render();
+  const rows = SEED.map(([name,rent,term_years,start_date]) => ({name,rent,term_years,start_date,pay_day:1,deposit_paid:0}));
+  if (live) { const r = await sb.from('rooms').insert(rows); if (r.error) throw r.error; await load(); }
+  else { S.rooms = rows.map((r,i) => ({...r,id:'r'+i,vacant:false})); demoSave(); }
+  toast('Rooms loaded'); render();
 }
-async function setPay(id, status, amount){
-  const k = id+'|'+S.month;
-  if (status === 'unpaid') delete S.pay[k]; else S.pay[k] = {room_id:id,month:S.month,status,amount};
+async function dbRoom(id, f){
+  if (live) { const r = await sb.from('rooms').update(f).eq('id', id); if (r.error) throw r.error; }
+  Object.assign(S.rooms.find(x => x.id === id), f);
+  if (!live) demoSave();
+}
+async function saveRow(id){
+  const f = {};
+  document.querySelectorAll(`[data-row="${id}"]`).forEach(i => { f[i.dataset.f] = i.type === 'checkbox' ? i.checked : i.type === 'number' ? Number(i.value) : i.value; });
+  if (('rent' in f && !(f.rent > 0)) || ('pay_day' in f && !(f.pay_day >= 1 && f.pay_day <= 31)) || ('term_years' in f && !(f.term_years >= 1)) || ('deposit_paid' in f && !(f.deposit_paid >= 0)) || ('start_date' in f && !f.start_date)) throw new Error('Please check the numbers and dates.');
+  await dbRoom(id, f); toast('Saved'); render();
+}
+async function setPay(id, paid){
+  const r = S.rooms.find(x => x.id === id), m = S.month, k = id+'|'+m;
   if (live) {
-    const r = status === 'unpaid'
-      ? await sb.from('payments').delete().match({room_id:id,month:S.month})
-      : await sb.from('payments').upsert({room_id:id,month:S.month,status,amount});
-    if (r.error) { alert(r.error.message); await load(); }
-  } else demoSave();
-  render();
+    const e = paid ? await sb.from('payments').upsert({room_id:id,month:m,status:'paid',amount:r.rent}) : await sb.from('payments').delete().match({room_id:id,month:m});
+    if (e.error) throw e.error;
+  }
+  if (paid) S.pay[k] = {room_id:id,month:m,status:'paid',amount:r.rent}; else delete S.pay[k];
+  if (!live) demoSave();
+  toast(paid ? 'Marked paid' : 'Payment undone'); render();
 }
-async function setRoom(id, f, v){
-  const r = S.rooms.find(x => x.id === id);
-  r[f] = ['rent','term_years','pay_day'].includes(f) ? Number(v) : v;
-  if (live) { const e = await sb.from('rooms').update({[f]:r[f]}).eq('id',id); if (e.error) alert(e.error.message); }
-  else demoSave();
-  render();
+async function bulk(thru){
+  const rooms = S.rooms.filter(r => !r.vacant); if (!rooms.length) return;
+  const from = thru ? Math.min(...rooms.map(r => idx(r.start_date.slice(0,7)))) : idx(S.month), rows = [];
+  rooms.forEach(r => { for (let i = from; i <= idx(S.month); i++) {
+    const d = i - idx(r.start_date.slice(0,7)), o = S.pay[r.id+'|'+ym(i)];
+    if (d < 0 || d >= r.term_years*12 || (o && o.status === 'paid')) continue;
+    rows.push({room_id:r.id, month:ym(i), status:'paid', amount:r.rent});
+  }});
+  if (!rows.length) return toast('Everything is already marked paid');
+  if (!confirm('Mark ' + rows.length + ' rent payment(s) as paid?')) return;
+  if (live) { const e = await sb.from('payments').upsert(rows); if (e.error) throw e.error; }
+  rows.forEach(p => S.pay[p.room_id+'|'+p.month] = p);
+  if (!live) demoSave();
+  toast('Saved'); render();
 }
 
-// ---- views ----
+// views
 function board(){
-  const rs = S.rooms.map(r => ({r, i:info(r,S.month)}));
-  const act = rs.filter(x => x.i.st !== 'na' && x.i.st !== 'vacant');
-  const nPaid = act.filter(x => x.i.st === 'paid').length;
-  const colors = {paid:'var(--paid)',partial:'var(--part)',overdue:'var(--over)',unpaid:'var(--due)'};
-  return `<div class="sum"><p><b>${nPaid} of ${act.length}</b> rooms paid in full</p>
-    <div class="seg">${act.map(x => `<i title="${esc(x.r.name)}" style="background:${colors[x.i.st]}"></i>`).join('')}</div></div>
-  ${S.admin ? `<p class="noprint"><button class="btn" data-act="allmonth">Mark all paid this month</button> <button class="btn" data-act="allthru">Mark all paid up to this month</button></p>` : ''}
+  const rs = S.rooms.map(r => ({r, i:info(r,S.month)})), act = rs.filter(x => x.i.st !== 'na' && x.i.st !== 'vacant');
+  const col = {paid:'var(--paid)',overdue:'var(--over)',unpaid:'var(--due)'};
+  return `<div class="sum"><p><b>${act.filter(x => x.i.st === 'paid').length} of ${act.length}</b> rooms paid</p><div class="seg">${act.map(x => `<i title="${esc(x.r.name)}" style="background:${col[x.i.st]}"></i>`).join('')}</div></div>
+  <p class="noprint"><button class="btn" data-act="allmonth">Mark all paid this month</button> <button class="btn" data-act="allthru">Mark all paid up to this month</button></p>
   <div class="grid">${rs.map(({r,i}) => `<div class="room s-${i.st}"><h3>${esc(r.name)}</h3>
-    <div class="t">${esc(r.tenant) || 'No tenant added'}</div>
-    ${i.st === 'na' || i.st === 'vacant' ? '' : `<div class="amt">${R(i.due)}</div><div class="note">due on the ${r.pay_day}${[,'st','nd','rd'][r.pay_day%10 > 3 || (r.pay_day>10&&r.pay_day<14) ? 0 : r.pay_day%10] || 'th'}</div>`}
-    <p style="margin:8px 0 0"><span class="chip">${NAMES[i.st]}${i.st === 'partial' ? ' ' + R(i.paid) : ''}</span></p>
-    ${S.admin && i.st !== 'na' && i.st !== 'vacant' ? `<div class="act">${i.st === 'paid' ? '' : `<button class="go" data-act="paid" data-id="${r.id}">Mark paid</button><button data-act="part" data-id="${r.id}">Part</button>`}${i.paid || i.st === 'paid' ? `<button data-act="reset" data-id="${r.id}">Undo</button>` : ''}</div>` : ''}
-    ${S.admin ? `<div class="act"><button data-act="vac" data-id="${r.id}">${r.vacant ? 'Mark occupied' : 'Mark vacant'}</button></div>` : ''}
-  </div>`).join('')}</div>`;
+    ${i.due ? `<div class="amt">${R(i.due)}</div><div class="note">due on the ${ord(r.pay_day)}</div>` : ''}
+    <p style="margin:8px 0 0"><span class="chip">${NAMES[i.st]}</span></p>
+    ${i.st !== 'na' && i.st !== 'vacant' ? `<div class="act">${i.st === 'paid' ? `<button class="btn" data-act="reset" data-id="${r.id}">Undo</button>` : `<button class="btn pri" data-act="paid" data-id="${r.id}">Mark paid</button>`}</div>` : ''}
+    <div class="act"><button class="btn" data-act="vac" data-id="${r.id}">${r.vacant ? 'Mark occupied' : 'Mark vacant'}</button></div></div>`).join('')}</div>`;
 }
 function report(){
-  const rows = S.rooms.map(r => ({r, i:info(r,S.month)})).filter(x => x.i.st !== 'na' && x.i.st !== 'vacant');
-  const vac = S.rooms.filter(r => info(r,S.month).st === 'vacant').map(r => r.name);
+  const all = S.rooms.map(r => ({r, i:info(r,S.month)})), rows = all.filter(x => x.i.st !== 'na' && x.i.st !== 'vacant'), vac = all.filter(x => x.i.st === 'vacant').map(x => x.r.name);
   return `<p class="pt"><b>175 Zeiler Street, Pretoria – Rent report, ${label(S.month)}</b></p>
-  <div class="wrap"><table><tr><th>Room</th><th>Tenant</th><th>Due</th><th>Paid</th><th>Balance</th><th>Status</th></tr>
-  ${rows.map(({r,i}) => `<tr><td>${esc(r.name)}</td><td>${esc(r.tenant)}</td><td>${R(i.due)}</td><td>${R(i.paid)}</td><td>${R(i.bal)}</td><td>${NAMES[i.st]}</td></tr>`).join('')}</table></div>
-  ${vac.length ? `<p class="note">Vacant: ${vac.map(esc).join(', ')}</p>` : ''}
-  <p class="noprint" style="margin-top:14px"><button class="btn" data-act="csv">Download CSV</button> <button class="btn" data-act="print">Print / save as PDF</button></p>`;
+  <div style="overflow-x:auto"><table><tr><th>Room</th><th>Rent</th><th>Status</th></tr>${rows.map(({r,i}) => `<tr><td>${esc(r.name)}</td><td>${R(i.due)}</td><td>${NAMES[i.st]}</td></tr>`).join('')}</table></div>
+  <p class="note">${rows.filter(x => x.i.st === 'paid').length} of ${rows.length} rooms paid.${vac.length ? ' Vacant: ' + vac.map(esc).join(', ') + '.' : ''}</p>
+  <p class="noprint"><button class="btn" data-act="csv">Download CSV</button> <button class="btn" data-act="print">Print / save as PDF</button></p>`;
 }
+const F = (r,k,l,t='number') => `<label>${l}<input type="${t}" ${t === 'number' ? 'inputmode="numeric"' : ''} value="${esc(r[k])}" data-row="${r.id}" data-f="${k}"></label>`;
 function roomsTab(){
-  const f = (r,k,t='text') => S.admin ? `<input type="${t}" value="${esc(r[k])}" data-id="${r.id}" data-f="${k}">` : esc(r[k]);
-  return `<div class="wrap"><table><tr><th>Room</th><th>Tenant</th><th>Contact</th><th>Rent</th><th>Pay day</th><th>Lease start</th><th>Years</th><th>Vacant</th></tr>
-  ${S.rooms.map(r => `<tr><td><b>${esc(r.name)}</b></td><td>${f(r,'tenant')}</td><td>${f(r,'contact')}</td><td>${f(r,'rent','number')}</td><td>${f(r,'pay_day','number')}</td><td>${f(r,'start_date','date')}</td><td>${f(r,'term_years','number')}</td><td><input type="checkbox" ${r.vacant ? 'checked' : ''} ${S.admin ? '' : 'disabled'} data-id="${r.id}" data-f="vacant" aria-label="Vacant"></td></tr>`).join('')}</table></div>
-  <p class="note">Inside 5 has three lease versions on file and Outside 2 has two. Check the signed one and correct rent, start date and years here.</p>`;
+  return `<div class="grid">${S.rooms.map(r => `<div class="room"><h3>${esc(r.name)}</h3><div class="fields">${F(r,'rent','Rent (R)')}${F(r,'pay_day','Pay day')}${F(r,'start_date','Lease start','date')}${F(r,'term_years','Years')}</div>
+  <label class="chk"><input type="checkbox" ${r.vacant ? 'checked' : ''} data-row="${r.id}" data-f="vacant"> Vacant</label><div class="act"><button class="btn pri" data-act="save" data-id="${r.id}">Save</button></div></div>`).join('')}</div>`;
+}
+function deposits(){
+  const rs = S.rooms.filter(r => !r.vacant), done = rs.filter(r => r.deposit_paid >= r.rent).length;
+  return `<div class="sum"><p><b>${done} of ${rs.length}</b> deposits fully paid</p><p class="note" style="margin:0">Each deposit equals the room's rent. Enter the total paid so far.</p></div>
+  <div class="grid">${rs.map(r => { const left = r.rent - r.deposit_paid; return `<div class="room ${left <= 0 ? 's-paid' : ''}"><h3>${esc(r.name)}</h3><div class="note">Deposit ${R(r.rent)}</div>
+  <p style="margin:6px 0"><span class="chip">${left <= 0 ? 'Fully paid' : R(left) + ' owing'}</span></p>
+  <div class="fields" style="grid-template-columns:1fr">${F(r,'deposit_paid','Paid so far (R)')}</div><div class="act"><button class="btn pri" data-act="save" data-id="${r.id}">Save</button></div></div>`; }).join('')}</div>`;
 }
 function render(){
   const app = $('#app');
   if (!S.ready) return app.innerHTML = '<main>Loading…</main>';
-  if (live && !S.user) return app.innerHTML = `<div class="login"><h2 style="margin-top:0">Sign in</h2><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button class="btn" data-act="login">Sign in</button><p class="note" id="err"></p></div>`;
-  const body = !S.rooms.length
-    ? `<div class="empty"><h2>No rooms yet</h2><p>${S.admin ? 'Load your 12 rooms from the lease details to get started.' : 'The manager has not added any rooms yet.'}</p>${S.admin ? '<button class="btn" data-act="seed">Load my 12 rooms</button>' : ''}</div>`
-    : S.tab === 'board' ? board() : S.tab === 'report' ? report() : roomsTab();
-  app.innerHTML = `<header><div><h1>175 Zeiler Street</h1><small>Rent tracker · ${live ? esc(S.user.email) : 'demo mode (saved in this browser only)'}</small></div>
-    <nav>${[['board','Board'],['report','Month report'],['rooms','Rooms']].map(([k,n]) => `<button class="${S.tab===k?'on':''}" data-act="tab" data-id="${k}">${n}</button>`).join('')}${live ? '<button data-act="out">Sign out</button>' : ''}</nav></header>
-  <main><div class="bar"><h2>${label(S.month)}</h2><div class="mn"><button class="btn" data-act="mon" data-id="-1" aria-label="Previous month">‹</button><select id="msel" aria-label="Choose month">${months().map(m => `<option value="${m}" ${m === S.month ? 'selected' : ''}>${label(m)}</option>`).join('')}</select><button class="btn" data-act="mon" data-id="1" aria-label="Next month">›</button></div></div>${body}</main>`;
+  if (live && !S.user) return app.innerHTML = `<div class="login"><h2 style="margin-top:0">Sign in</h2><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button class="btn pri" data-act="login">Sign in</button><p class="note" id="err"></p></div>`;
+  const body = !S.rooms.length ? `<div class="empty"><h2>No rooms yet</h2><button class="btn pri" data-act="seed">Load my 12 rooms</button></div>`
+    : {board, report, rooms:roomsTab, deposits}[S.tab]();
+  const showMonth = S.tab === 'board' || S.tab === 'report';
+  app.innerHTML = `<header><div><h1>175 Zeiler Street</h1><small>${live ? esc(S.user.email) : 'Demo mode (saved in this browser only)'}</small></div>
+    <div style="display:flex;gap:8px"><button class="ib" data-act="theme" aria-label="Toggle dark mode">${ico(theme === 'dark' ? 'sun' : 'moon')}</button>${live ? '<button class="ib" data-act="out">Sign out</button>' : ''}</div></header>
+  <main>${showMonth ? `<div class="bar"><h2>${label(S.month)}</h2><div class="mn"><button class="btn" data-act="mon" data-id="-1" aria-label="Previous month">‹</button><select id="msel" aria-label="Choose month">${months().map(m => `<option value="${m}" ${m === S.month ? 'selected' : ''}>${label(m)}</option>`).join('')}</select><button class="btn" data-act="mon" data-id="1" aria-label="Next month">›</button></div></div>` : ''}${body}</main>
+  <nav class="bn">${[['board','Board'],['report','Report'],['rooms','Rooms'],['deposits','Deposits']].map(([k,n]) => `<button class="${S.tab === k ? 'on' : ''}" data-act="tab" data-id="${k}">${ico(k)}${n}</button>`).join('')}</nav>`;
 }
 function csv(){
-  const q = v => '"' + String(v ?? '').replace(/"/g,'""') + '"';
-  const out = [['Room','Tenant','Contact','Due','Paid','Balance','Status'].map(q).join(',')];
-  S.rooms.forEach(r => { const i = info(r,S.month); if (i.st === 'na' || i.st === 'vacant') return; out.push([r.name,r.tenant,r.contact,i.due,i.paid,i.bal,NAMES[i.st]].map(q).join(',')); });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([out.join('\n')],{type:'text/csv'}));
-  a.download = 'rent-' + S.month + '.csv'; a.click();
+  const q = v => '"' + String(v ?? '').replace(/"/g,'""') + '"', out = [['Room','Rent','Status'].map(q).join(',')];
+  S.rooms.forEach(r => { const i = info(r,S.month); if (i.st !== 'na' && i.st !== 'vacant') out.push([r.name,i.due,NAMES[i.st]].map(q).join(',')); });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out.join('\n')],{type:'text/csv'})); a.download = 'rent-' + S.month + '.csv'; a.click();
 }
 
-// ---- events ----
+// events
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const id = b.dataset.id, a = b.dataset.act;
-  if (a === 'tab') { S.tab = id; render(); }
-  else if (a === 'mon') { S.month = shift(S.month, Number(id)); render(); }
-  else if (a === 'paid') setPay(id, 'paid', info(S.rooms.find(r => r.id === id), S.month).due);
-  else if (a === 'part') { const v = prompt('Amount paid so far (R)'); if (v && Number(v) > 0) { const r = S.rooms.find(x => x.id === id); Number(v) >= r.rent ? setPay(id, 'paid', r.rent) : setPay(id, 'partial', Number(v)); } }
-  else if (a === 'reset') setPay(id, 'unpaid', 0);
-  else if (a === 'seed') seed();
+  if (a === 'tab') { S.tab = id; render(); scrollTo(0,0); }
+  else if (a === 'mon') { const m = ym(idx(S.month) + Number(id)); if (months().includes(m)) { S.month = m; render(); } }
+  else if (a === 'paid') run(b, () => setPay(id, true));
+  else if (a === 'reset') run(b, () => setPay(id, false));
+  else if (a === 'vac') run(b, async () => { const v = !S.rooms.find(r => r.id === id).vacant; await dbRoom(id, {vacant:v}); toast('Saved'); render(); });
+  else if (a === 'save') run(b, () => saveRow(id));
+  else if (a === 'allmonth') run(b, () => bulk(false));
+  else if (a === 'allthru') run(b, () => bulk(true));
+  else if (a === 'seed') run(b, seed);
   else if (a === 'csv') csv();
   else if (a === 'print') window.print();
-  else if (a === 'allmonth') bulk(false);
-  else if (a === 'allthru') bulk(true);
-  else if (a === 'vac') setRoom(id, 'vacant', !S.rooms.find(r => r.id === id).vacant);
+  else if (a === 'theme') flipTheme();
   else if (a === 'out') { await sb.auth.signOut(); S.user = null; render(); }
   else if (a === 'login') {
     const r = await sb.auth.signInWithPassword({email:$('#em').value, password:$('#pw').value});
     if (r.error) $('#err').textContent = r.error.message; else init();
   }
 });
-document.addEventListener('change', e => { const t = e.target; if (t.id === 'msel') { S.month = t.value; render(); } else if (t.dataset.f) setRoom(t.dataset.id, t.dataset.f, t.type === 'checkbox' ? t.checked : t.value); });
+document.addEventListener('change', e => { if (e.target.id === 'msel') { S.month = e.target.value; render(); } });
 
 async function init(){
   if (live) {
     const { data } = await sb.auth.getSession();
     if (!data.session) { S.ready = true; return render(); }
     S.user = data.session.user;
-    S.admin = true;   // manager and landlord have the same permissions
-  } else S.admin = true;
+  }
   await load(); S.ready = true; render();
 }
 render(); init();
