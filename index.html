@@ -7,34 +7,34 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-:root{--bg:#f4f4f5;--card:#fff;--ink:#111;--inv:#fff;--mut:#6b6b73;--line:#e1e1e5;--paid:#17855f;--over:#cf3b4f;--due:#8d8d96;--na:#c8c8ce}
-[data-theme=dark]{--bg:#0a0a0a;--card:#171717;--ink:#f2f2f2;--inv:#111;--mut:#9a9aa3;--line:#2a2a2a;--paid:#3fcf9b;--over:#ff6b7d;--due:#8a8a93;--na:#4a4a52}
+:root{--bg:#f4f4f5;--card:#fff;--ink:#111;--inv:#fff;--mut:#6b6b73;--line:#e1e1e5;--paid:#17855f;--over:#cf3b4f;--gold:#b8901a;--due:var(--gold);--na:#c8c8ce}
+[data-theme=dark]{--bg:#0a0a0a;--card:#171717;--ink:#f2f2f2;--inv:#111;--mut:#9a9aa3;--line:#2a2a2a;--paid:#3fcf9b;--over:#ff6b7d;--gold:#f5d060;--due:var(--gold);--na:#4a4a52}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Bricolage Grotesque",system-ui,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-header{position:sticky;top:0;z-index:5;background:#000;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
-header h1{margin:0;font-size:19px;font-weight:800}
+header{position:sticky;top:0;z-index:5;background:#000;color:#fff;border-bottom:2px solid #d4a82a!important;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px;font-weight:800;color:#f5d060}
 header small{display:block;color:#a8a8b0;font-size:12px}
-.ib{background:transparent;border:1px solid #444;color:#fff;border-radius:10px;min-width:42px;height:42px;font:inherit;font-size:14px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ib{background:transparent;border:1px solid #6b5a1f;color:#f5d060;border-radius:10px;min-width:42px;height:42px;font:inherit;font-size:14px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 main{max-width:1000px;margin:0 auto;padding:16px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
-.bar h2{margin:0;font-size:24px;font-weight:800}
+.bar h2{margin:0;font-size:24px;font-weight:800;border-bottom:3px solid var(--gold);padding-bottom:2px}
 .mn{display:flex;gap:6px}
 .btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;border-radius:10px;cursor:pointer;min-height:44px}
-.btn.pri{background:var(--ink);color:var(--inv);border-color:var(--ink);font-weight:600}
+.btn.pri{background:var(--ink);color:var(--inv);border-color:var(--ink);font-weight:600}[data-theme=dark] .btn.pri{background:var(--gold);color:#111;border-color:var(--gold)}
 .btn:disabled{opacity:.7;cursor:default}
 .mn select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);max-width:170px}
 .sum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
 .sum p{margin:0 0 10px}
 .seg{display:flex;gap:4px;height:12px}.seg i{flex:1;border-radius:4px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.room{background:var(--card);border:1px solid var(--line);border-left:8px solid var(--due);border-radius:12px;padding:14px}
+.room{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}[data-theme=dark] .room{border-color:#3a3320}[data-theme=dark] .amt,[data-theme=dark] .sum b{color:var(--gold)}[data-theme=dark] .sum{border-top:3px solid var(--gold)}
 .room h3{margin:0;font-size:19px;font-weight:800}
 .amt{font-size:22px;font-weight:600;margin:6px 0 0}
-.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;color:#fff;background:var(--due)}
-.s-paid{border-left-color:var(--paid)}.s-paid .chip{background:var(--paid);color:var(--inv)}
-.s-overdue{border-left-color:var(--over)}.s-overdue .chip{background:var(--over);color:var(--inv)}
-.s-na,.s-vacant{border-left-color:var(--na)}.s-na{opacity:.6}.s-na .chip,.s-vacant .chip{background:var(--na);color:var(--ink)}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;color:#111;background:var(--due)}
+.s-paid .chip{background:var(--paid);color:var(--inv)}
+.s-overdue .chip{background:var(--over);color:var(--inv)}
+.s-na{opacity:.6}.s-na .chip,.s-vacant .chip{background:var(--na);color:var(--ink)}
 .act{display:flex;gap:6px;margin-top:10px}.act .btn{flex:1;padding:8px;font-size:15px}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 label{font-size:13px;color:var(--mut);display:block}
@@ -48,9 +48,9 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}
 .login input{display:block;width:100%;font:inherit;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .bn{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .bn button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:12px;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
-.bn button.on{color:var(--ink);font-weight:800}
+.bn button.on{color:var(--ink);font-weight:800}.bn button.on svg{stroke:var(--gold)}.bn button.on::before{content:'';width:26px;height:3px;border-radius:3px;background:var(--gold);margin-bottom:2px}
 #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--inv);padding:10px 18px;border-radius:99px;font-weight:600;z-index:9;max-width:90%;text-align:center}
-#toast.err{background:var(--over)}
+[data-theme=dark] #toast{background:var(--gold);color:#111}#toast.err{background:var(--over);color:#fff}input:focus{border-color:var(--gold)!important}
 .sp{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;margin-right:8px;vertical-align:-2px;animation:r .7s linear infinite}
 @keyframes r{to{transform:rotate(360deg)}}
 .pt{display:none}
@@ -62,8 +62,8 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}
 <div id="app"></div><div id="toast" hidden></div>
 <script>
 // ---- Fill these in with your Supabase project values ----
-const SUPABASE_URL = 'https://bucibqqvmswoxugvbyqq.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_itAjoAkaSnd8kz6p5r-udw_gry5GzK2';
+const SUPABASE_URL = '';
+const SUPABASE_KEY = '';
 // ---------------------------------------------------------
 const live = !!(SUPABASE_URL && SUPABASE_KEY);
 const sb = live ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
